@@ -1,0 +1,104 @@
+services:
+  app:
+    image: api
+    privileged: true
+    container_name: api
+    build:
+      context: .
+      dockerfile: ./Dockerfile
+      target: debug
+    env_file: .env
+    volumes:
+      - ./:/app
+    ports:
+      - ${EXPOSE_PORT}:${PORT}
+    networks:
+      - neo4j_go_net
+    depends_on:
+      - neo4j
+      - redis
+      - zookeeper
+      - kafka
+    restart: always
+  neo4j:
+    image: neo4j:5.23.0-bullseye
+    container_name: neo4j
+    ports:
+      - ${EXPOSE_DB_PORT_1}:${NEO4J_PORT_1}
+      - ${EXPOSE_DB_PORT_2}:${NEO4J_PORT_2}
+    environment:
+        NEO4J_AUTH: ${NEO4J_USER}/${NEO4J_PASSWORD}
+        NEO4J_apoc_export_file_enabled: true
+        NEO4J_APOC_IMPORT_FILE_ENABLED: true
+        NEO4J_APOC_IMPORT_FILE_USE_NEO4J_CONFIG: true
+        NEO4J_PLUGINS: "apoc"
+        NEO4J_server_config_strict__validation_enabled: false
+    volumes:
+      - ./neo4j_db/data:/data
+      - ./neo4j_db/logs:/logs
+      - ./neo4j_db/plugins:/plugins
+    restart: unless-stopped
+    networks:
+        - neo4j_go_net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7474"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  redis:
+    image: redis:6.2.5-alpine3.14
+    container_name: redis_go
+    ports:
+      - 6379:6379
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - neo4j_go_net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  zookeeper:
+    image: 'wurstmeister/zookeeper:latest'
+    container_name: zookeeper_go
+    ports:
+      - '2181:2181'
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOOKEEPER_ADMIN_ENABLE_SERVER=true
+    networks:
+      - neo4j_go_net
+    restart: always
+  kafka:
+    image: wurstmeister/kafka:latest
+    container_name: kafka_go
+    ports:
+      - "9092:9092"
+    expose:
+      - "9093"
+    environment:
+      KAFKA_BROKER_ID: 0
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:9092,OUTSIDE://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_LISTENERS: INSIDE://kafka:9092,OUTSIDE://0.0.0.0:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+    networks:
+      - neo4j_go_net
+    restart: always
+    depends_on:
+      - zookeeper
+    healthcheck:
+      test: [ "CMD-SHELL", "kafka-topics.sh --bootstrap-server 127.0.0.1:9092 --list" ]
+      interval: 5s
+      retries: 10
+networks:
+  neo4j_go_net:
+    driver: bridge
+volumes:
+  neo4j_db:
+    driver: local
+  redis_data:
+    driver: local

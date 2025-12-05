@@ -1,0 +1,440 @@
+basePath: /api
+definitions:
+  domain.ChangePasswordReq:
+    properties:
+      email:
+        example: vuongvv@gmail.com
+        type: string
+        x-order: "1"
+      new_password:
+        example: thisisnewpassword
+        type: string
+        x-order: "3"
+      password:
+        example: thisispassword
+        type: string
+        x-order: "2"
+    required:
+    - email
+    - new_password
+    - password
+    type: object
+  domain.ErrorDetail:
+    properties:
+      error_code:
+        type: string
+      error_message:
+        type: string
+      field:
+        type: string
+    type: object
+  domain.ErrorResponse:
+    properties:
+      code:
+        type: string
+      debug_message:
+        type: string
+      error_details:
+        items:
+          $ref: '#/definitions/domain.ErrorDetail'
+        type: array
+    type: object
+  domain.LoginReq:
+    properties:
+      email:
+        example: vuong@gmail.com
+        type: string
+        x-order: "1"
+      password:
+        example: thisispassword
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  domain.LoginResp:
+    properties:
+      exp:
+        type: integer
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3Jpem...
+        type: string
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3Jpem...
+        type: string
+    type: object
+  domain.MetaType:
+    properties:
+      code:
+        type: integer
+      message:
+        type: string
+    type: object
+  domain.RefreshTokenReq:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3Jpem...
+        type: string
+        x-order: "1"
+    required:
+    - refresh_token
+    type: object
+  domain.RefreshTokenResp:
+    properties:
+      exp:
+        type: integer
+      token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhdXRob3Jpem...
+        type: string
+    type: object
+  domain.Response:
+    properties:
+      data: {}
+      meta:
+        $ref: '#/definitions/domain.MetaType'
+    type: object
+  domain.SignupReq:
+    properties:
+      email:
+        example: vuong@example.com
+        type: string
+        x-order: "3"
+      password:
+        example: thisispassword
+        type: string
+        x-order: "4"
+      phone:
+        example: "0123456789"
+        type: string
+        x-order: "2"
+      username:
+        example: vuongvv
+        type: string
+        x-order: "1"
+    required:
+    - email
+    - password
+    - phone
+    - username
+    type: object
+  domain.User:
+    properties:
+      access_token:
+        type: string
+      access_token_email:
+        type: string
+      email:
+        example: vuong@gmail.com
+        type: string
+      exp_access_token:
+        type: integer
+      exp_access_token_email:
+        type: integer
+      exp_refresh_token:
+        type: integer
+      id:
+        type: integer
+      password:
+        type: string
+      phone:
+        example: "012345678"
+        type: string
+      refresh_token:
+        type: string
+      role:
+        example: user
+        type: string
+      status:
+        example: true
+        type: boolean
+      username:
+        example: vuongvv
+        type: string
+    type: object
+  domain.UserReq:
+    properties:
+      email:
+        example: vuong@example.com
+        type: string
+      phone:
+        example: "0123456789"
+        type: string
+      username:
+        example: vuongvv
+        type: string
+    required:
+    - email
+    - phone
+    - username
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  description: This is a sample server celler server.
+  termsOfService: http://swagger.io/terms/
+  title: Swagger Example API
+  version: "1.0"
+paths:
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      description: API Login
+      parameters:
+      - description: Login request
+        in: body
+        name: login_param
+        required: true
+        schema:
+          $ref: '#/definitions/domain.LoginReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/domain.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/domain.LoginResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: User Login
+      tags:
+      - user
+  /api/v1/refresh_token:
+    post:
+      consumes:
+      - application/json
+      description: API RefreshToken
+      parameters:
+      - description: Refresh Token request
+        in: body
+        name: refresh_token_param
+        required: true
+        schema:
+          $ref: '#/definitions/domain.RefreshTokenReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/domain.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/domain.RefreshTokenResp'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: User RefreshToken
+      tags:
+      - user
+  /api/v1/signup:
+    post:
+      consumes:
+      - application/json
+      description: Sign Up
+      parameters:
+      - description: Sign up request
+        in: body
+        name: param
+        required: true
+        schema:
+          $ref: '#/definitions/domain.SignupReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: SignUp
+      tags:
+      - user
+  /api/v1/user/change-password:
+    post:
+      consumes:
+      - application/json
+      description: Change Password
+      parameters:
+      - description: Change password request
+        in: body
+        name: param
+        required: true
+        schema:
+          $ref: '#/definitions/domain.ChangePasswordReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      security:
+      - Bearer: []
+      summary: ChangePassword
+      tags:
+      - user
+  /api/v1/user/logout:
+    post:
+      consumes:
+      - application/json
+      description: Logout
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      security:
+      - Bearer: []
+      summary: Logout
+      tags:
+      - user
+  /api/v1/user/profile:
+    get:
+      consumes:
+      - application/json
+      description: Create an user
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/domain.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/domain.User'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      security:
+      - Bearer: []
+      summary: Create an user
+      tags:
+      - user
+    put:
+      consumes:
+      - application/json
+      description: Update User
+      parameters:
+      - description: Update user request
+        in: body
+        name: param
+        required: true
+        schema:
+          $ref: '#/definitions/domain.UserReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      security:
+      - Bearer: []
+      summary: UpdateUser
+      tags:
+      - user
+  /api/v1/verify-email:
+    get:
+      consumes:
+      - application/json
+      description: Verify Email
+      parameters:
+      - description: Token
+        in: query
+        name: token
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/domain.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/domain.ErrorResponse'
+      summary: Verify Email
+      tags:
+      - user
+securityDefinitions:
+  Bearer:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

@@ -1,0 +1,13 @@
+.DS_Store
+
+tmp
+
+.env
+
+public
+
+.data
+
+.idea
+
+neo4j_db
